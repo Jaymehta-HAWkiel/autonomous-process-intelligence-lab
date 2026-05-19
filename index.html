@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Autonomous Process Intelligence Lab</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--bg:#040513;--panel:rgba(13,16,38,.86);--line:rgba(125,211,252,.22);--text:#f8fbff;--muted:#9aa7c7;--cyan:#22d3ee;--violet:#a78bfa;--green:#34d399;--yellow:#facc15;--orange:#fb923c;--red:#fb7185;--blue:#60a5fa;--shadow:0 28px 80px rgba(0,0,0,.48)}
+*{box-sizing:border-box}body{margin:0;color:var(--text);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(circle at 12% 6%,rgba(34,211,238,.22),transparent 27%),radial-gradient(circle at 86% 8%,rgba(167,139,250,.22),transparent 28%),radial-gradient(circle at 48% 100%,rgba(52,211,153,.12),transparent 38%),linear-gradient(135deg,#03040d,#081127 48%,#040513);overflow-x:hidden}
+#mesh{position:fixed;inset:0;z-index:-1;opacity:.55}body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.032) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,rgba(0,0,0,.72),transparent 88%)}
+.wrap{width:min(1540px,calc(100% - 40px));margin:0 auto;padding:30px 0 48px}.glass{background:linear-gradient(145deg,rgba(17,22,52,.90),rgba(5,8,24,.74));border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.07);backdrop-filter:blur(20px)}
+.hero{display:grid;grid-template-columns:1.35fr .65fr;gap:22px;margin-bottom:20px}.hero-main{padding:32px;position:relative;overflow:hidden}.hero-main:after{content:"";position:absolute;right:-170px;top:-170px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.22),transparent 60%)}
+.badge{display:inline-flex;gap:8px;align-items:center;padding:8px 12px;border-radius:999px;border:1px solid rgba(34,211,238,.30);background:rgba(34,211,238,.08);font-size:12px;font-weight:950;letter-spacing:.12em;text-transform:uppercase;color:#cffafe}.dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 18px var(--green);animation:pulse 1.3s infinite}@keyframes pulse{50%{opacity:.35;transform:scale(1.4)}}
+h1{margin:18px 0 10px;font-size:clamp(36px,5.5vw,72px);line-height:.98;letter-spacing:-.065em}.grad{background:linear-gradient(90deg,#fff,#cffafe 26%,#c4b5fd 55%,#86efac);-webkit-background-clip:text;background-clip:text;color:transparent}.subtitle{max-width:1000px;margin:0;color:var(--muted);font-size:17px;line-height:1.62}.meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.pill{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.055);padding:8px 11px;border-radius:999px;font-size:12px;color:#eaf7ff}
+.side{padding:24px;display:flex;flex-direction:column;gap:18px;justify-content:space-between}.row{display:flex;justify-content:space-between;align-items:center;gap:16px}.clock{font-size:34px;font-weight:950;letter-spacing:-.04em}.small{font-size:12px;color:#a5f3fc;margin-top:8px}select{width:100%;border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:var(--text);outline:none}option{background:#081127}
+.kpis{display:grid;grid-template-columns:repeat(7,1fr);gap:12px;margin-bottom:20px}.kpi{padding:16px;position:relative;overflow:hidden}.kpi:after{content:"";position:absolute;right:-50px;bottom:-80px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(167,139,250,.15),transparent 70%)}.label{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;font-weight:950}.value{font-size:28px;font-weight:950;margin:9px 0 3px;letter-spacing:-.04em}.trend{font-size:12px;color:#c4cce7}.good{color:var(--green)}.warn{color:var(--yellow)}.bad{color:var(--red)}
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:22px;margin-bottom:22px}.card{padding:22px}.title{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin-bottom:18px}.title h2{margin:0;font-size:20px;letter-spacing:-.025em}.title p{margin:7px 0 0;color:var(--muted);font-size:14px;line-height:1.45}.tag{white-space:nowrap;font-size:12px;color:#cffafe;border:1px solid rgba(34,211,238,.25);border-radius:999px;padding:6px 10px;background:rgba(34,211,238,.06)}
+.lab{position:relative;min-height:470px;border-radius:24px;overflow:hidden;border:1px solid rgba(255,255,255,.08);background:radial-gradient(circle at 25% 28%,rgba(34,211,238,.13),transparent 18%),radial-gradient(circle at 75% 70%,rgba(167,139,250,.13),transparent 20%),linear-gradient(135deg,rgba(255,255,255,.04),rgba(255,255,255,.014))}
+.station{position:absolute;width:158px;min-height:88px;border-radius:18px;padding:12px;border:1px solid rgba(125,211,252,.25);background:rgba(8,13,32,.88);box-shadow:0 14px 30px rgba(0,0,0,.22);z-index:4}.station strong{font-size:14px;display:block;margin-bottom:6px}.station span{font-size:12px;color:var(--muted)}.meter{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:9px}.meter i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--green))}
+.s1{left:28px;top:46px}.s2{left:270px;top:32px}.s3{left:520px;top:64px}.s4{right:270px;top:32px}.s5{right:28px;top:46px}.s6{left:130px;bottom:52px}.s7{left:375px;bottom:78px}.s8{left:620px;bottom:52px}.s9{right:130px;bottom:78px}
+.link{position:absolute;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:.85;animation:glow 2.2s linear infinite}.l1{left:185px;top:88px;width:95px;transform:rotate(-5deg)}.l2{left:428px;top:88px;width:100px;transform:rotate(8deg)}.l3{left:678px;top:104px;width:145px;transform:rotate(-10deg)}.l4{right:185px;top:88px;width:95px;transform:rotate(5deg)}.l5{left:185px;top:160px;width:145px;transform:rotate(72deg)}.l6{left:500px;top:160px;width:170px;transform:rotate(80deg)}.l7{right:360px;top:165px;width:165px;transform:rotate(98deg)}.l8{left:288px;bottom:100px;width:100px}.l9{left:535px;bottom:100px;width:95px}.l10{right:288px;bottom:100px;width:110px}@keyframes glow{50%{opacity:1;filter:drop-shadow(0 0 8px var(--cyan))}}
+.agent{position:absolute;width:11px;height:11px;border-radius:50%;background:var(--cyan);box-shadow:0 0 20px var(--cyan);z-index:7;animation:agent 8s linear infinite}.a2{animation-delay:1.6s;background:var(--violet);box-shadow:0 0 20px var(--violet)}.a3{animation-delay:3.2s;background:var(--green);box-shadow:0 0 20px var(--green)}.a4{animation-delay:4.8s;background:var(--yellow);box-shadow:0 0 20px var(--yellow)}
+@keyframes agent{0%{left:65px;top:90px;opacity:.2}13%{left:292px;top:74px;opacity:1}26%{left:545px;top:108px;opacity:1}40%{left:790px;top:74px;opacity:1}52%{left:1035px;top:90px;opacity:1}66%{left:910px;top:365px;opacity:1}80%{left:645px;top:338px;opacity:1}92%{left:385px;top:365px;opacity:1}100%{left:160px;top:365px;opacity:.2}}
+.feed{position:absolute;right:18px;bottom:18px;border:1px solid rgba(34,211,238,.23);background:rgba(34,211,238,.08);color:#cffafe;font-size:11px;padding:7px 10px;border-radius:999px;z-index:8}
+.alerts{display:grid;gap:12px}.alert{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:14px;border-radius:18px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08)}.pulsecard{animation:pulsecard 2.3s infinite}@keyframes pulsecard{50%{border-color:rgba(251,113,133,.55)}}.icon{width:38px;height:38px;border-radius:14px;display:grid;place-items:center;background:rgba(34,211,238,.10);border:1px solid rgba(34,211,238,.22);font-weight:950}.alert strong{display:block;font-size:14px}.alert span{display:block;font-size:12px;color:var(--muted);margin-top:3px}.sev{font-size:12px;border-radius:999px;padding:6px 10px;font-weight:950}.low{background:rgba(52,211,153,.13);color:var(--green)}.med{background:rgba(250,204,21,.13);color:var(--yellow)}.high{background:rgba(251,113,133,.16);color:var(--red)}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:22px}.chart{height:270px}canvas{width:100%!important;height:100%!important}
+.matrix{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:12px}.cell{min-height:56px;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:8px;display:flex;align-items:end;font-size:10.5px;color:#f4fbff;background:rgba(52,211,153,.13)}.m{background:rgba(250,204,21,.18)}.h{background:rgba(251,146,60,.22)}.vh{background:rgba(251,113,133,.29)}
+.twin{display:grid;gap:12px}.step{display:grid;grid-template-columns:135px 1fr 70px;gap:14px;align-items:center;padding:13px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.045);border-radius:18px}.phase{font-weight:950;color:#cffafe}.prog{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}.prog i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--green))}.pct{text-align:right;font-weight:950;color:#e0f2fe}.footer{text-align:center;color:#858daa;font-size:12px;margin-top:10px}
+@media(max-width:1250px){.hero,.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,1fr)}.four{grid-template-columns:repeat(2,1fr)}.lab{min-height:720px}.s4{left:28px;top:210px;right:auto}.s5{left:270px;top:225px;right:auto}.s6{left:520px;bottom:210px}.s7{left:28px;bottom:65px}.s8{left:270px;bottom:90px}.s9{right:50px;bottom:80px}.matrix{grid-template-columns:repeat(4,1fr)}}@media(max-width:760px){.wrap{width:min(100% - 24px,1540px);padding-top:18px}.hero-main,.side,.card{padding:18px}.kpis{grid-template-columns:1fr}.four{grid-template-columns:1fr}.lab{display:none}.matrix{grid-template-columns:repeat(2,1fr)}.step{grid-template-columns:1fr}.pct{text-align:left}}
+</style>
+</head>
+<body>
+<canvas id="mesh"></canvas>
+<main class="wrap">
+<section class="hero">
+<div class="hero-main glass">
+<div class="badge"><span class="dot"></span> Autonomous Process Intelligence Lab</div>
+<h1><span class="grad">Self-Learning Quality & Process Twin</span></h1>
+<p class="subtitle">A code-heavy live dashboard that simulates an autonomous industrial process-intelligence system: digital twin, process mining, Bayesian defect prediction, SPC drift detection, root-cause graph, reinforcement-learning style CIP recommendations and financial impact forecasting.</p>
+<div class="meta"><span class="pill">Digital Process Twin</span><span class="pill">Bayesian Quality Risk</span><span class="pill">SPC Drift Detection</span><span class="pill">Root-Cause Graph</span><span class="pill">RL-Style CIP Engine</span><span class="pill">Cost-of-Poor-Quality</span><span class="pill">Synthetic Event Logs</span></div>
+</div>
+<aside class="side glass">
+<div class="row"><div><div class="badge"><span class="dot"></span> Autonomous Mode</div><div class="clock" id="clock">--:--</div><div class="small" id="lastUpdate">Last update: --</div></div><div style="text-align:right;color:var(--muted);font-size:13px">Twin Status<br><strong style="color:var(--green)">Self-learning</strong></div></div>
+<div><label style="color:var(--muted);font-size:13px">Advanced Scenario</label><select id="scenario" style="margin-top:10px"><option value="normal">Balanced Production</option><option value="drift">Hidden Process Drift</option><option value="shock">Quality Shock Event</option><option value="optimized">Autonomous Optimized State</option></select></div>
+</aside>
+</section>
+
+<section class="kpis">
+<div class="kpi glass"><div class="label">Twin Accuracy</div><div class="value" id="kpi1">94%</div><div class="trend good">Simulation confidence</div></div>
+<div class="kpi glass"><div class="label">Defect Probability</div><div class="value bad" id="kpi2">5.8%</div><div class="trend">Bayesian update</div></div>
+<div class="kpi glass"><div class="label">Drift Index</div><div class="value warn" id="kpi3">0.41</div><div class="trend warn">SPC watch</div></div>
+<div class="kpi glass"><div class="label">Process Sigma</div><div class="value" id="kpi4">3.2σ</div><div class="trend">Capability estimate</div></div>
+<div class="kpi glass"><div class="label">COPQ Forecast</div><div class="value" id="kpi5">€8.4k</div><div class="trend">Next month risk</div></div>
+<div class="kpi glass"><div class="label">CIP Impact</div><div class="value good" id="kpi6">+14%</div><div class="trend good">Efficiency uplift</div></div>
+<div class="kpi glass"><div class="label">Anomaly Events</div><div class="value" id="kpi7">27</div><div class="trend">Synthetic logs</div></div>
+</section>
+
+<section class="grid">
+<div class="card glass"><div class="title"><div><h2>Autonomous Process Twin Map</h2><p>Live agent-based process map with simulated event logs, rework loops, root-cause propagation and AI-triggered improvement actions.</p></div><span class="tag">Agent Simulation</span></div>
+<div class="lab">
+<div class="agent a1"></div><div class="agent a2"></div><div class="agent a3"></div><div class="agent a4"></div>
+<div class="link l1"></div><div class="link l2"></div><div class="link l3"></div><div class="link l4"></div><div class="link l5"></div><div class="link l6"></div><div class="link l7"></div><div class="link l8"></div><div class="link l9"></div><div class="link l10"></div>
+<div class="station s1"><strong>Event Logs</strong><span>2,480 records</span><div class="meter"><i style="width:96%"></i></div></div>
+<div class="station s2"><strong>Prep Process</strong><span>Cycle drift 0.18</span><div class="meter"><i style="width:82%"></i></div></div>
+<div class="station s3"><strong>Core Process</strong><span>Variant risk 14%</span><div class="meter"><i style="width:76%"></i></div></div>
+<div class="station s4"><strong>Quality Gate</strong><span>Defect p = 5.8%</span><div class="meter"><i style="width:70%"></i></div></div>
+<div class="station s5"><strong>Release</strong><span>Conformance 91%</span><div class="meter"><i style="width:91%"></i></div></div>
+<div class="station s6"><strong>Rework Loop</strong><span>Cost driver</span><div class="meter"><i style="width:42%"></i></div></div>
+<div class="station s7"><strong>Root-Cause Graph</strong><span>Temp → Queue → Defect</span><div class="meter"><i style="width:74%"></i></div></div>
+<div class="station s8"><strong>CIP Agent</strong><span>Action score 0.84</span><div class="meter"><i style="width:84%"></i></div></div>
+<div class="station s9"><strong>Future State</strong><span>Predicted uplift +14%</span><div class="meter"><i style="width:88%"></i></div></div>
+<div class="feed" id="liveFeed">AI update: root-cause graph recalculated from synthetic event log stream</div>
+</div></div>
+
+<div class="card glass"><div class="title"><div><h2>Autonomous Decision Engine</h2><p>Self-learning alerts for defect probability, hidden drift, COPQ exposure and next-best CIP action.</p></div><span class="tag">AI Recommendation Layer</span></div>
+<div class="alerts">
+<div class="alert pulsecard"><div class="icon">AI</div><div><strong id="alertTitle1">Hidden drift detected</strong><span id="alertText1">Cycle-time distribution is shifting before visible quality loss</span></div><div class="sev med" id="alertSev1">MED</div></div>
+<div class="alert"><div class="icon">β</div><div><strong>Bayesian risk update</strong><span>Defect probability recalculated using live synthetic evidence</span></div><div class="sev high">HIGH</div></div>
+<div class="alert"><div class="icon">€</div><div><strong>COPQ exposure identified</strong><span>Rework loop contributes 38% of forecasted cost loss</span></div><div class="sev med">MED</div></div>
+<div class="alert"><div class="icon">RL</div><div><strong>Next-best CIP action</strong><span>Reduce queue variance before quality gate, expected uplift +14%</span></div><div class="sev low">LOW</div></div>
+</div></div>
+</section>
+
+<section class="four">
+<div class="card glass"><div class="title"><h2>SPC Drift Radar</h2><span class="tag">Control Limits</span></div><div class="chart"><canvas id="spcChart"></canvas></div></div>
+<div class="card glass"><div class="title"><h2>Bayesian Defect Forecast</h2><span class="tag">Risk Posterior</span></div><div class="chart"><canvas id="bayesChart"></canvas></div></div>
+<div class="card glass"><div class="title"><h2>Root-Cause Impact</h2><span class="tag">Graph Weights</span></div><div class="chart"><canvas id="rootChart"></canvas></div></div>
+<div class="card glass"><div class="title"><h2>COPQ & CIP ROI</h2><span class="tag">Financial Impact</span></div><div class="chart"><canvas id="roiChart"></canvas></div></div>
+</section>
+
+<section class="grid">
+<div class="card glass"><div class="title"><div><h2>Hyper-Anomaly Surface</h2><p>Multi-layer process risk surface across batches, shifts, variants, parameters and rework states.</p></div><span class="tag">Advanced Heatmap</span></div>
+<div class="matrix" id="heat">
+<div class="cell">B01<br>Low</div><div class="cell m">B02<br>Med</div><div class="cell">B03<br>Low</div><div class="cell h">B04<br>High</div><div class="cell vh">B05<br>Critical</div><div class="cell">B06<br>Low</div><div class="cell m">B07<br>Med</div><div class="cell h">B08<br>High</div>
+<div class="cell m">Shift A<br>Med</div><div class="cell">Shift B<br>Low</div><div class="cell vh">Shift C<br>Critical</div><div class="cell h">Temp<br>High</div><div class="cell m">Queue<br>Med</div><div class="cell">Speed<br>Low</div><div class="cell h">Rework<br>High</div><div class="cell">Release<br>Low</div>
+<div class="cell">V1<br>Low</div><div class="cell h">V2<br>High</div><div class="cell m">V3<br>Med</div><div class="cell vh">V4<br>Critical</div><div class="cell">SPC<br>Low</div><div class="cell m">COPQ<br>Med</div><div class="cell h">Defect<br>High</div><div class="cell">CIP<br>Low</div>
+</div></div>
+
+<div class="card glass"><div class="title"><div><h2>Self-Learning Model Pipeline</h2><p>Code-heavy analytical workflow from synthetic event logs to recommendation and measurable impact.</p></div><span class="tag">MLOps-style Flow</span></div>
+<div class="twin">
+<div class="step"><div class="phase">01 Event Stream</div><div class="prog"><i id="p1" style="width:96%"></i></div><div class="pct">96%</div></div>
+<div class="step"><div class="phase">02 Process Mining</div><div class="prog"><i id="p2" style="width:91%"></i></div><div class="pct">91%</div></div>
+<div class="step"><div class="phase">03 SPC Detection</div><div class="prog"><i id="p3" style="width:84%"></i></div><div class="pct">84%</div></div>
+<div class="step"><div class="phase">04 Bayesian Risk</div><div class="prog"><i id="p4" style="width:79%"></i></div><div class="pct">79%</div></div>
+<div class="step"><div class="phase">05 Root-Cause Graph</div><div class="prog"><i id="p5" style="width:74%"></i></div><div class="pct">74%</div></div>
+<div class="step"><div class="phase">06 CIP Optimizer</div><div class="prog"><i id="p6" style="width:68%"></i></div><div class="pct">68%</div></div>
+</div></div>
+</section>
+<p class="footer">Autonomous Process Intelligence Lab · Advanced simulated portfolio project · Jay Mehta</p>
+</main>
+<script>
+const mesh=document.getElementById('mesh'),ctx=mesh.getContext('2d');let W,H,pts=[];
+function resize(){W=mesh.width=innerWidth;H=mesh.height=innerHeight;pts=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35}))}resize();addEventListener('resize',resize);
+function drawMesh(){ctx.clearRect(0,0,W,H);pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1});for(let i=0;i<pts.length;i++){for(let j=i+1;j<pts.length;j++){let a=pts[i],b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<150){ctx.strokeStyle=`rgba(34,211,238,${(1-d/150)*.18})`;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}}pts.forEach(p=>{ctx.fillStyle='rgba(167,139,250,.28)';ctx.beginPath();ctx.arc(p.x,p.y,1.5,0,Math.PI*2);ctx.fill()});requestAnimationFrame(drawMesh)}drawMesh();
+const colors={cyan:'#22d3ee',violet:'#a78bfa',green:'#34d399',yellow:'#facc15',orange:'#fb923c',red:'#fb7185',blue:'#60a5fa',grid:'rgba(255,255,255,.08)',text:'#f8fbff'};
+function clk(){let n=new Date();clock.textContent=n.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});lastUpdate.textContent='Last update: '+n.toLocaleTimeString()}clk();setInterval(clk,1000);
+Chart.defaults.color=colors.text;Chart.defaults.font.family='Inter, system-ui, sans-serif';
+const rand=(v,s,min,max,d=0)=>{let n=Math.max(min,Math.min(max,v+(Math.random()*s*2-s)));return Number(n.toFixed(d))}
+function mkLine(id,labels,datasets,ymax){return new Chart(document.getElementById(id),{type:'line',data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,animation:{duration:750},plugins:{legend:{labels:{boxWidth:10}}},scales:{x:{grid:{color:colors.grid}},y:{grid:{color:colors.grid},suggestedMax:ymax}}}})}
+const spcChart=mkLine('spcChart',['T1','T2','T3','T4','T5','T6','T7','T8','T9','T10'],[{label:'Parameter',data:[48,51,49,53,55,57,59,60,61,60],borderColor:colors.cyan,backgroundColor:'rgba(34,211,238,.10)',fill:true,tension:.42,pointRadius:2},{label:'UCL',data:[64,64,64,64,64,64,64,64,64,64],borderColor:colors.red,borderDash:[7,7],pointRadius:0},{label:'LCL',data:[42,42,42,42,42,42,42,42,42,42],borderColor:colors.green,borderDash:[7,7],pointRadius:0}],72);
+const bayesChart=mkLine('bayesChart',['P0','E1','E2','E3','E4','E5'],[{label:'Prior Risk',data:[6,6,6,6,6,6],borderColor:colors.violet,borderDash:[7,7],pointRadius:0},{label:'Posterior Risk',data:[5.8,6.1,6.8,7.4,7.1,6.5],borderColor:colors.yellow,backgroundColor:'rgba(250,204,21,.10)',fill:true,tension:.42,pointRadius:3},{label:'Worst Case',data:[10,12,13,14,15,16],borderColor:colors.red,tension:.42,pointRadius:2}],20);
+const rootChart=new Chart(document.getElementById('rootChart'),{type:'radar',data:{labels:['Temp','Queue','Speed','Material','Operator','Cleaning'],datasets:[{label:'Impact Weight',data:[74,66,42,35,28,48],borderColor:colors.violet,backgroundColor:'rgba(167,139,250,.18)',pointBackgroundColor:colors.cyan}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:750},scales:{r:{grid:{color:colors.grid},angleLines:{color:colors.grid},suggestedMax:100}}}});
+const roiChart=new Chart(document.getElementById('roiChart'),{type:'bar',data:{labels:['COPQ','Rework','Scrap','CIP Saving','ROI'],datasets:[{label:'€k',data:[8.4,3.2,2.1,4.8,6.6],backgroundColor:['rgba(251,113,133,.75)','rgba(251,146,60,.75)','rgba(250,204,21,.75)','rgba(52,211,153,.75)','rgba(34,211,238,.75)'],borderRadius:12}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:750},plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{color:colors.grid}}}}});
+const scenarios={normal:[94,5.8,.41,3.2,8.4,14,27],drift:[86,9.7,.68,2.7,13.5,9,52],shock:[78,15.4,.82,2.1,21.8,6,84],optimized:[97,2.8,.19,4.1,3.6,22,11]};
+function applyScenario(s){let a=scenarios[s];kpi1.textContent=a[0]+'%';kpi2.textContent=a[1].toFixed(1)+'%';kpi3.textContent=a[2].toFixed(2);kpi4.textContent=a[3].toFixed(1)+'σ';kpi5.textContent='€'+a[4].toFixed(1)+'k';kpi6.textContent='+'+a[5]+'%';kpi7.textContent=a[6];}
+scenario.addEventListener('change',e=>applyScenario(e.target.value));
+const feeds=['AI update: root-cause graph recalculated from synthetic event log stream','Bayesian posterior updated using latest anomaly evidence','RL-style CIP agent selected queue-variance reduction as next-best action','SPC detector found early drift before visible defect increase','COPQ engine recalculated rework exposure and saving potential','Digital twin synchronized process variant and quality risk layers'];
+const alerts=[['Hidden drift detected','Cycle-time distribution is shifting before visible quality loss','MED','med'],['Quality shock warning','Defect posterior crossed risk threshold in simulated batch stream','HIGH','high'],['COPQ exposure increasing','Rework loop is driving forecasted cost-of-poor-quality','MED','med'],['Autonomous optimization active','CIP agent predicts measurable efficiency uplift','LOW','low']];
+function live(){
+kpi1.textContent=Math.round(rand(parseInt(kpi1.textContent),2,76,98))+'%';kpi2.textContent=rand(parseFloat(kpi2.textContent),.7,2.1,18.5,1)+'%';kpi3.textContent=rand(parseFloat(kpi3.textContent),.04,.12,.9,2);kpi4.textContent=rand(parseFloat(kpi4.textContent),.12,1.8,4.5,1)+'σ';kpi5.textContent='€'+rand(parseFloat(kpi5.textContent.replace('€','')),1.1,2.8,24,1)+'k';kpi6.textContent='+'+Math.round(rand(parseInt(kpi6.textContent.replace('+','')),2,4,25))+'%';kpi7.textContent=Math.round(rand(parseInt(kpi7.textContent),5,8,99));
+spcChart.data.datasets[0].data=spcChart.data.datasets[0].data.map(v=>rand(v,2,40,72));bayesChart.data.datasets[1].data=bayesChart.data.datasets[1].data.map(v=>rand(v,1,2,19,1));bayesChart.data.datasets[2].data=bayesChart.data.datasets[2].data.map(v=>rand(v,1.2,5,22,1));rootChart.data.datasets[0].data=rootChart.data.datasets[0].data.map(v=>Math.round(rand(v,5,18,92)));roiChart.data.datasets[0].data=roiChart.data.datasets[0].data.map(v=>rand(v,1.1,1,24,1));[spcChart,bayesChart,rootChart,roiChart].forEach(ch=>ch.update());
+liveFeed.textContent=feeds[Math.floor(Math.random()*feeds.length)];let a=alerts[Math.floor(Math.random()*alerts.length)];alertTitle1.textContent=a[0];alertText1.textContent=a[1];alertSev1.textContent=a[2];alertSev1.className='sev '+a[3];
+document.querySelectorAll('.prog i').forEach(el=>el.style.width=Math.round(rand(parseInt(el.style.width),3,55,98))+'%');
+}
+setInterval(live,2600);
+</script>
+</body></html>
